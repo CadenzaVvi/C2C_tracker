@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171c">
+<title>Suivi C2C</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="accueil" class="ecran">
+  <header><h1>Suivi C2C</h1></header>
+  <div class="actions">
+    <label class="bouton principal">Importer un patron<input id="importer" type="file" accept="application/pdf,.pdf,image/*" hidden></label>
+    <label class="bouton">Restaurer une sauvegarde<input id="restaurer" type="file" accept=".json,application/json" hidden></label>
+    <button id="tout">Exporter tous les projets</button>
+  </div>
+  <ul id="projets"></ul>
+</section>
+
+<section id="suivi" class="ecran" hidden>
+  <header>
+    <button id="retour">‹ Projets</button>
+    <h1 id="titre"></h1>
+    <span id="progres"></span>
+    <button id="couleurs">Couleurs</button>
+    <button id="reglages">Réglages</button>
+    <button id="patron">Patron</button>
+  </header>
+  <div id="barre"><i></i></div>
+  <main>
+    <div id="zone">
+      <canvas id="grille" aria-label="Grille du patron"></canvas>
+      <div class="zoom"><button id="plus" aria-label="Zoomer">+</button><button id="moins" aria-label="Dézoomer">−</button><button id="ajuster">Ajuster</button></div>
+    </div>
+    <aside id="texte"><ol id="liste"></ol></aside>
+  </main>
+  <footer>
+    <button id="annuler">↶ Annuler</button>
+    <button id="mode">Toucher : marquer</button>
+    <span class="espace"></span>
+    <button id="prec" aria-label="Rang précédent">◀</button>
+    <button id="rang"></button>
+    <button id="suiv" aria-label="Rang suivant">▶</button>
+    <button id="termine" class="principal">✓ Rang terminé</button>
+  </footer>
+</section>
+
+<section id="calibrage" class="ecran" hidden>
+  <header>
+    <button id="cal-annuler">Annuler</button>
+    <h1>Calibrage</h1>
+    <label>Colonnes <input id="cols" type="number" min="1" max="400" inputmode="numeric"></label>
+    <label>Rangées <input id="rgs" type="number" min="1" max="400" inputmode="numeric"></label>
+    <label><input id="mix" type="checkbox" checked> Détecter les mix</label>
+    <button id="cal-ok" class="principal">Lire la grille</button>
+  </header>
+  <p>Place les 4 cercles roses sur les coins extérieurs de la grille. Pince pour zoomer. « Colonnes » et « Rangées » comptent les carrés, pas les rangs en diagonale.</p>
+  <canvas id="cal"></canvas>
+</section>
+
+<dialog id="feuille"></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
