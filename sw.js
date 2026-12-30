@@ -1,5 +1,5 @@
 // Change ce numéro à chaque mise à jour des fichiers.
-const VERSION = 'c2c-v1';
+const VERSION = 'c2c-v3';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'import.js', 'pdf.min.js', 'pdf.worker.min.js',
   'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-maskable.png'];
 self.addEventListener('install', e => e.waitUntil(

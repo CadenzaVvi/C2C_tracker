@@ -88,6 +88,19 @@ function terminerRang() {
   marquer(rangs[P.cur - 1].pos, true);
   if (P.cur < rangs.length) choisirRang(P.cur + 1);
 }
+function effacerRang() {
+  const pos = rangs[P.cur - 1].pos, nb = pos.filter(n => fait.has(n)).length;
+  if (!nb) return toast(`Le rang ${P.cur} n’a aucun carré coché.`);
+  marquer(pos, false);
+  toast(`Rang ${P.cur} effacé. « Annuler » pour le récupérer.`);
+}
+function reinitialiser() {
+  if (!confirm(`Réinitialiser la grille de « ${P.nom} » ?\nToutes les coches seront effacées (${fait.size} carré${fait.size > 1 ? 's' : ''}) et vous reviendrez au rang 1.`)) return;
+  feuille.close();
+  marquer([...fait], false);
+  choisirRang(1);
+  toast('Grille réinitialisée. « Annuler » pour récupérer les coches.');
+}
 
 // ---------- Texte ----------
 function groupes(r) {
@@ -227,6 +240,7 @@ function toucher(px, py) {
   const i = Math.floor((px - vue.x) / vue.z), j = Math.floor((py - vue.y) / vue.z);
   if (i < 0 || j < 0 || i >= P.W || j >= P.H) return;
   const n = j * P.W + i;
+  if (mode === 'deplacer') return;
   if (mode === 'marquer') marquer([n], !fait.has(n));
   else choisirRang(rangs.findIndex(r => r.pos.includes(n)) + 1, false);
 }
@@ -419,7 +433,8 @@ function reglages() {
     el('p', {}, 'Sens des rangs impairs'),
     el('div', { class: 'coins' }, ...[true, false].map(a => choix(P.asc === a, `${fleche(P.coin, a, 1)} (pairs ${fleche(P.coin, a, 2)})`, () => reorienter(P.coin, a)))),
     P.verif && el('p', { class: P.verif.ok < P.verif.total ? 'alerte' : 'bon' }, `Dessin et texte : ${P.verif.ok}/${P.verif.total} carrés concordent.`),
-    el('button', { onclick: () => { feuille.close(); calibrer({ nom: P.nom, image: P.image }, P); } }, 'Calibrer sur l’image'));
+    el('button', { onclick: () => { feuille.close(); calibrer({ nom: P.nom, image: P.image }, P); } }, 'Calibrer sur l’image'),
+    el('button', { class: 'danger', onclick: reinitialiser }, 'Réinitialiser la grille'));
 }
 function couleurs() {
   const n = P.couleurs.map(() => 0);
@@ -477,11 +492,23 @@ $('#prec').onclick = () => choisirRang(P.cur - 1);
 $('#suiv').onclick = () => choisirRang(P.cur + 1);
 $('#rang').onclick = () => { montrerRang(); defilerTexte(); dessiner(); };
 $('#termine').onclick = terminerRang;
+// Écran large : trois boutons. Écran étroit : un seul bouton qui fait défiler les modes.
+const MODES = { marquer: 'marquer', choisir: 'choisir le rang', deplacer: 'déplacer' };
+function choisirMode(m) {
+  mode = m;
+  for (const b of document.querySelectorAll('#modes button')) {
+    b.classList.toggle('choisi', b.dataset.mode === m);
+    b.setAttribute('aria-pressed', b.dataset.mode === m);
+  }
+  $('#mode').textContent = 'Toucher : ' + MODES[m];
+  $('#mode').classList.toggle('choisi', m !== 'marquer');
+}
+for (const b of document.querySelectorAll('#modes button')) b.onclick = () => choisirMode(b.dataset.mode);
 $('#mode').onclick = () => {
-  mode = mode === 'marquer' ? 'choisir' : 'marquer';
-  $('#mode').textContent = mode === 'marquer' ? 'Toucher : marquer' : 'Toucher : choisir le rang';
-  $('#mode').classList.toggle('choisi', mode === 'choisir');
+  const liste = Object.keys(MODES);
+  choisirMode(liste[(liste.indexOf(mode) + 1) % liste.length]);
 };
+$('#effacer').onclick = effacerRang;
 $('#plus').onclick = () => zoomer(1.3);
 $('#moins').onclick = () => zoomer(1 / 1.3);
 $('#ajuster').onclick = ajuster;
@@ -493,6 +520,36 @@ $('#patron').onclick = () => {
 };
 $('#reglages').onclick = reglages;
 $('#couleurs').onclick = couleurs;
+
+// ---------- Largeur du panneau de droite ----------
+const poignee = $('#poignee'), panneau = $('#texte');
+function largeurPanneau(px) {
+  const max = $('#suivi main').clientWidth * .65;
+  panneau.style.setProperty('--panneau', Math.round(Math.min(max || px, Math.max(220, px))) + 'px');
+}
+// La taille du texte suit la largeur réelle du panneau.
+new ResizeObserver(() => {
+  const w = panneau.offsetWidth;
+  if (!w) return;
+  panneau.style.setProperty('--police', Math.min(20, Math.max(13, w / 25)).toFixed(1) + 'px');
+  if (P) { borner(); dessiner(); }
+}).observe(panneau);
+let prise = null;
+poignee.addEventListener('pointerdown', e => {
+  poignee.setPointerCapture(e.pointerId);
+  prise = { x: e.clientX, w: panneau.offsetWidth };
+});
+poignee.addEventListener('pointermove', e => prise && largeurPanneau(prise.w + prise.x - e.clientX));
+const lacher = () => {
+  if (!prise) return;
+  prise = null;
+  pref.ecrire('panneau', panneau.offsetWidth);
+  defilerTexte();
+};
+poignee.addEventListener('pointerup', lacher);
+poignee.addEventListener('pointercancel', lacher);
+const largeur = +pref.lire('panneau', 0);
+if (largeur > 0) panneau.style.setProperty('--panneau', largeur + 'px');
 
 // ---------- Démarrage ----------
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);

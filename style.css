@@ -23,22 +23,35 @@ canvas{touch-action:none;display:block}
 #grille{width:100%;height:100%;position:absolute}
 .zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{opacity:.9;font-size:1.1rem}
-#texte{width:min(38%,460px);overflow-y:auto;border-left:1px solid var(--bord);position:relative;overscroll-behavior:contain}
+#texte{width:var(--panneau,min(38%,460px));min-width:220px;max-width:65%;flex:none;overflow-x:hidden;overflow-y:auto;font-size:var(--police,16px);overflow-wrap:anywhere;border-left:1px solid var(--bord);position:relative;overscroll-behavior:contain}
 #liste{list-style:none;margin:0;padding:8px}
 #liste li{border:2px solid transparent;border-radius:12px;padding:4px 6px 8px;margin-bottom:4px}
 #liste li.actif{border-color:var(--accent);background:#10313a}
 #liste li.fini .tete{color:var(--doux)}
-.tete{width:100%;justify-content:space-between!important;background:none;border:0;padding:4px}
-.tete span{color:var(--doux);font-size:.9rem}
+.tete{width:100%;flex-wrap:wrap;justify-content:space-between!important;background:none;border:0;padding:4px}
+.tete span{color:var(--doux);font-size:.9em}
 .jetons{display:flex;flex-wrap:wrap;gap:6px}
-.jeton{white-space:normal;text-align:left}
+.jeton{white-space:normal;text-align:left;max-width:100%;min-width:0;padding:8px .7em}
 .jeton.fait{opacity:.45;text-decoration:line-through}
 .jeton.partiel{border-style:dashed;border-color:var(--accent)}
 .pastille{width:14px;height:22px;flex:none;border-radius:3px;border:1px solid #fff6}
 .pastille+.pastille{margin-left:-6px;border-radius:0}
 .espace{flex:1}
+#poignee{flex:none;width:18px;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--bord);background:var(--fond)}
+#poignee::after{content:"";width:4px;height:56px;border-radius:2px;background:var(--doux)}
+#poignee:active::after{background:var(--accent)}
+main:has(#texte[hidden]) #poignee{display:none}
+#modes{display:flex}
+#mode{display:none;min-width:12.5em}
+@media (max-width:959px){#modes{display:none}#mode{display:inline-flex}}
+#modes button{border-radius:0;margin-left:-1px}
+#modes button:first-child{border-radius:10px 0 0 10px;margin-left:0}
+#modes button:last-child{border-radius:0 10px 10px 0}
+#modes .choisi{background:#10313a;position:relative}
+footer{flex-wrap:wrap}
+@media (orientation:landscape) and (max-width:1100px){footer{gap:5px;padding:8px 6px}footer button{padding:8px 9px}#rang{min-width:7.5em}}
 footer{border-top:1px solid var(--bord)}
-#rang{min-width:11em;font-weight:600}
+#rang{min-width:9em;font-weight:600}
 #calibrage header{flex-wrap:wrap}#calibrage input[type=number]{width:5.5em}
 #calibrage p{margin:0;padding:0 12px 6px}
 #cal{flex:1;width:100%;min-height:0}
@@ -54,4 +67,4 @@ dialog label{display:flex;flex-direction:column;gap:4px}
 .couleur select{max-width:10em}
 .bon{color:#7ee2a0}.alerte{color:#ffb86b}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#000e;border:1px solid var(--accent);border-radius:10px;padding:10px 16px;width:max-content;max-width:90vw;z-index:9;pointer-events:none}
-@media (orientation:portrait){main{flex-direction:column}#texte{width:auto;height:40%;border-left:0;border-top:1px solid var(--bord)}header,footer{flex-wrap:wrap}}
+@media (orientation:portrait){main{flex-direction:column}#poignee{display:none}#texte{width:auto;max-width:none;flex:0 0 auto;height:40%;border-left:0;border-top:1px solid var(--bord)}header,footer{flex-wrap:wrap}}

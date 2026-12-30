@@ -35,15 +35,20 @@
       <canvas id="grille" aria-label="Grille du patron"></canvas>
       <div class="zoom"><button id="plus" aria-label="Zoomer">+</button><button id="moins" aria-label="Dézoomer">−</button><button id="ajuster">Ajuster</button></div>
     </div>
+    <div id="poignee" role="separator" aria-orientation="vertical" aria-label="Largeur du patron écrit"></div>
     <aside id="texte"><ol id="liste"></ol></aside>
   </main>
   <footer>
     <button id="annuler">↶ Annuler</button>
     <button id="mode">Toucher : marquer</button>
+    <div id="modes" role="group" aria-label="Action du toucher sur la grille">
+      <button data-mode="marquer" class="choisi" aria-pressed="true">Marquer</button><button data-mode="choisir" aria-pressed="false">Choisir rang</button><button data-mode="deplacer" aria-pressed="false">Déplacer</button>
+    </div>
     <span class="espace"></span>
     <button id="prec" aria-label="Rang précédent">◀</button>
     <button id="rang"></button>
     <button id="suiv" aria-label="Rang suivant">▶</button>
+    <button id="effacer" class="danger">Effacer rang</button>
     <button id="termine" class="principal">✓ Rang terminé</button>
   </footer>
 </section>
